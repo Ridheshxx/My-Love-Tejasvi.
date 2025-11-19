@@ -124,16 +124,17 @@ html,body{height:100%;width:100%;font-family:'Poppins',sans-serif;background:#0b
 <div id="bg-canvas"></div>
 <div class="parallax-smoke" style="background-image:url('https://i.imgur.com/NEy6U8Y.png');"></div>
 <div class="parallax-smoke" style="background-image:url('https://i.imgur.com/7bRqU7r.png');animation-duration:65s;opacity:0.14"></div>
-<canvas id="particle-canvas" aria-hidden="true"></canvas>
-<div class="glass-overlay" aria-hidden="true"></div>
+<canvas id="particle-canvas"></canvas>
+<div class="glass-overlay"></div>
 
 <!-- CINEMATIC INTRO BARS -->
-<div id="bar-top" class="cinema-bars" aria-hidden="true"></div>
-<div id="bar-bottom" class="cinema-bars" aria-hidden="true"></div>
+<div id="bar-top" class="cinema-bars"></div>
+<div id="bar-bottom" class="cinema-bars"></div>
 
 <!-- HERO -->
 <section class="hero-section container" id="hero">
   <div class="hero-photo" aria-hidden="false">
+    <!-- relative src is recommended for portability; data-local-path holds absolute dev path -->
     <img id="heroImg" src="photo.png" alt="Tejasvi" data-local-path="/Users/ridheshchavarekar/Desktop/kittu/photo.png" />
   </div>
 
@@ -142,7 +143,7 @@ html,body{height:100%;width:100%;font-family:'Poppins',sans-serif;background:#0b
     <div class="hero-sub">Even from Kolhapur to Delhi… my heart never knew distance. You are my beginning, my ending, and everything between.</div>
   </div>
 
-  <div class="scroll-down" aria-hidden="true">⬇</div>
+  <div class="scroll-down">⬇</div>
 </section>
 
 <!-- STORY SECTION (Kolhapur → Delhi) -->
@@ -289,10 +290,10 @@ My Tejasvi. Always.
 
 <!-- SURPRISE POPUP -->
 <section class="surprise-section" id="surpriseSection" aria-hidden="false">
-  <canvas id="rose-canvas" style="position:fixed;inset:0;z-index:9980;pointer-events:none" aria-hidden="true"></canvas>
+  <canvas id="rose-canvas" style="position:fixed;inset:0;z-index:9980;pointer-events:none"></canvas>
   <div class="surprise-overlay" id="surpriseOverlay" style="position:fixed;inset:0;z-index:9985;opacity:0;pointer-events:none"></div>
 
-  <div class="popup" id="surprisePopup" role="dialog" aria-modal="true" aria-labelledby="surpriseTitle" aria-hidden="true">
+  <div class="popup" id="surprisePopup" role="dialog" aria-modal="true" aria-labelledby="surpriseTitle">
     <button class="close" id="closePopup" aria-label="Close">✕</button>
     <div class="big-text" id="surpriseTitle">I Love You, Tejasvi</div>
     <div class="sub">From Kolhapur to Delhi — every heartbeat traveled for you.</div>
@@ -317,13 +318,15 @@ My Tejasvi. Always.
 <!-- SCRIPTS -->
 <script>
 /* ======================================================
-   Setup: hero image relative vs absolute path (kept as-is)
+   Setup: hero image relative vs absolute path:
+   The data-local-path contains your absolute local file path.
+   Keep relative src (photo.png) next to index.html for portability.
    ====================================================== */
 (function(){
   const heroImg = document.getElementById('heroImg');
   if(heroImg && heroImg.dataset && heroImg.dataset.localPath){
     heroImg.setAttribute('data-local-path', heroImg.dataset.localPath);
-    // keep src as relative (photo.png) for portability
+    // keep src as relative (photo.png) so opening locally works without conversion
   }
 })();
 
@@ -333,7 +336,6 @@ My Tejasvi. Always.
 function cinematicIntro(){
   const top = document.getElementById('bar-top');
   const bot = document.getElementById('bar-bottom');
-  if(!top||!bot) return;
   top.style.height='50%';
   bot.style.height='50%';
   setTimeout(()=>{ top.style.height='0%'; bot.style.height='0%'; },1500);
@@ -349,13 +351,13 @@ window.addEventListener('load', cinematicIntro);
     const h = document.createElement('div');
     h.className='heart';
     h.innerText = ['💗','💖','💕'][Math.floor(Math.random()*3)];
-    // use viewport positions but clamp so hearts start near top/center
-    h.style.left = (5 + Math.random()*90) + 'vw';
-    h.style.top = (20 + Math.random()*70) + 'vh';
+    h.style.left = Math.random()*100 + 'vw';
+    h.style.top = Math.random()*100 + 'vh';
     h.style.fontSize = (12 + Math.random()*20) + 'px';
-    h.style.opacity = (0.4 + Math.random()*0.6);
+    h.style.opacity = (0.5 + Math.random()*0.5);
     h.style.zIndex = 2;
     document.body.appendChild(h);
+    // animate upward with random duration
     const dur = 6000 + Math.random()*6000;
     h.animate([
       { transform: 'translateY(0) scale(0.9)', opacity: h.style.opacity },
@@ -365,34 +367,20 @@ window.addEventListener('load', cinematicIntro);
 })();
 
 /* ======================================================
-   Particle canvas (soft floating orbs) — improved scaling
+   Particle canvas (soft floating orbs)
    ====================================================== */
 (function(){
   const canvas = document.getElementById('particle-canvas');
   if(!canvas) return;
-  const ctx = canvas.getContext && canvas.getContext('2d');
-  if(!ctx) return;
-
+  const ctx = canvas.getContext('2d');
   let DPR = Math.max(1, window.devicePixelRatio || 1);
   let W = window.innerWidth, H = window.innerHeight;
-  function resizeCanvas(){
-    W = window.innerWidth; H = window.innerHeight; DPR = Math.max(1, window.devicePixelRatio || 1);
-    canvas.width = Math.floor(W * DPR);
-    canvas.height = Math.floor(H * DPR);
-    canvas.style.width = W + 'px';
-    canvas.style.height = H + 'px';
-    // reset transform to avoid accumulation
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  }
-  resizeCanvas();
-  window.addEventListener('resize', resizeCanvas);
+  canvas.width = W * DPR; canvas.height = H * DPR; canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; ctx.scale(DPR,DPR);
+
+  window.addEventListener('resize', ()=>{ W = innerWidth; H = innerHeight; DPR = Math.max(1,devicePixelRatio||1); canvas.width=W*DPR; canvas.height=H*DPR; canvas.style.width=W+'px'; canvas.style.height=H+'px'; ctx.scale(DPR,DPR); });
 
   const particles = [];
-  function computeMax(){
-    return Math.min(140, Math.floor(W * 0.08)); // small tweak: 8% of width
-  }
-  const MAX = () => computeMax();
-
+  const MAX = Math.min(140,Math.floor(W * 0.1));
   function Particle(){
     this.reset();
   }
@@ -402,7 +390,7 @@ window.addEventListener('load', cinematicIntro);
     this.size = Math.random()*6+2;
     this.vy = 0.3 + Math.random()*0.6;
     this.vx = (Math.random()-0.5)*0.5;
-    this.opacity = 0.12 + Math.random()*0.6;
+    this.opacity = 0.15 + Math.random()*0.6;
     const r = 200 + Math.floor(Math.random()*55);
     const g = 100 + Math.floor(Math.random()*80);
     const b = 140 + Math.floor(Math.random()*40);
@@ -421,13 +409,7 @@ window.addEventListener('load', cinematicIntro);
     ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill();
   };
 
-  function initParticles(){
-    particles.length = 0;
-    const count = Math.max(18, Math.min(140, Math.floor(W * 0.08)));
-    for(let i=0;i<count;i++) particles.push(new Particle());
-  }
-  initParticles();
-
+  for(let i=0;i<MAX;i++) particles.push(new Particle());
   let running=true;
   function loop(){
     if(!running) return;
@@ -445,7 +427,6 @@ window.addEventListener('load', cinematicIntro);
 function revealStory(){
   const sb = document.getElementById('storyBox');
   const ml = document.getElementById('mapline');
-  if(!sb || !ml) return;
   const f = sb.getBoundingClientRect().top;
   if(f < window.innerHeight - 120){
     sb.style.opacity = 1; sb.style.transform = 'translateY(0)'; ml.style.opacity = 1; ml.style.transform = 'translateY(0)';
@@ -461,7 +442,7 @@ function showLetter(){
   const letter = document.getElementById('loveLetter');
   if(!letter) return;
   const pos = letter.getBoundingClientRect().top;
-  if(pos < window.innerHeight - 150) { letter.style.transform = 'translateY(0)'; letter.style.opacity = 1; }
+  if(pos < window.innerHeight - 150) letter.style.transform = 'translateY(0)', letter.style.opacity = 1;
 }
 window.addEventListener('scroll', showLetter);
 window.addEventListener('load', showLetter);
@@ -473,7 +454,6 @@ function revealFinal(){
   const p = document.getElementById('finalPhoto');
   const t = document.getElementById('finalText');
   const s = document.getElementById('signatureFinal');
-  if(!p||!t||!s) return;
   const pos = p.getBoundingClientRect().top;
   if(pos < window.innerHeight - 140){
     p.style.opacity = 1; p.style.transform = 'translateY(0)';
@@ -485,7 +465,7 @@ window.addEventListener('scroll', revealFinal);
 window.addEventListener('load', revealFinal);
 
 /* ======================================================
-   Gallery: scatter/stack/reset + interactions (improvements)
+   Gallery: scatter/stack/reset + interactions
    ====================================================== */
 (function(){
   const board = document.getElementById('polaroidBoard');
@@ -503,9 +483,7 @@ window.addEventListener('load', revealFinal);
       const top = H/2 - 150 + ((i%2)*18 - 8);
       c.style.left = left + 'px';
       c.style.top = top + 'px';
-      const rotate = (i%2?8:-8);
-      c.style.transform = `rotate(${rotate}deg)`;
-      c.dataset.originalTransform = `rotate(${rotate}deg)`;
+      c.style.transform = `rotate(${(i%2?8:-8)}deg)`;
     });
   }
   function placeScattered(){
@@ -517,7 +495,6 @@ window.addEventListener('load', revealFinal);
       c.style.left = left + 'px';
       c.style.top = top + 'px';
       c.style.transform = `rotate(${rot}deg)`;
-      c.dataset.originalTransform = `rotate(${rot}deg)`;
       c.style.setProperty('--hover-rot', `${rot*0.5}deg`);
     });
   }
@@ -527,17 +504,15 @@ window.addEventListener('load', revealFinal);
     const baseTop = 120;
     cards.forEach((c,i)=>{
       const offset = i*10;
-      const rot = (i%2?6:-6);
       c.style.left = (baseLeft + offset) + 'px';
       c.style.top = (baseTop + offset) + 'px';
-      c.style.transform = `rotate(${rot}deg)`;
-      c.dataset.originalTransform = `rotate(${rot}deg)`;
+      c.style.transform = `rotate(${(i%2?6:-6)}deg)`;
     });
   }
 
   function adaptForMobile(){
     if(window.innerWidth < 600){
-      cards.forEach((c,i)=>{ c.style.left='50%'; c.style.transform='translateX(-50%) rotate(0)'; c.style.top = (i*360 + 20) + 'px'; c.dataset.originalTransform='translateX(-50%) rotate(0)'; });
+      cards.forEach((c,i)=>{ c.style.left='50%'; c.style.transform='translateX(-50%) rotate(0)'; c.style.top = (i*360 + 20) + 'px'; });
       board.style.height = (cards.length * 380 + 120) + 'px';
     } else {
       board.style.height = '720px';
@@ -553,12 +528,7 @@ window.addEventListener('load', revealFinal);
       c.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(0)`;
       const img = c.querySelector('img'); if(img) img.style.transform = `scale(1.06) translate(${ry/12 * -8}px, ${rx/12 * -6}px)`;
     });
-    c.addEventListener('mouseleave', ()=>{
-      // restore original transform (saved in dataset)
-      const orig = c.dataset.originalTransform || 'rotate(0deg)';
-      c.style.transform = orig;
-      const img = c.querySelector('img'); if(img) img.style.transform = '';
-    });
+    c.addEventListener('mouseleave', ()=>{ c.style.transform = c.classList.contains('stack-0') ? 'rotate(-8deg)' : (c.classList.contains('stack-1') ? 'rotate(6deg)' : 'rotate(0deg)'); const img = c.querySelector('img'); if(img) img.style.transform = ''; });
   }
 
   function openCard(card){
@@ -579,7 +549,7 @@ window.addEventListener('load', revealFinal);
     setTimeout(()=>{ c.style.opacity = 1; }, 200 + i*120);
     applyTilt(c);
     c.addEventListener('click', ()=> openCard(c));
-    c.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(c); } });
+    c.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' ') openCard(c); });
     c.addEventListener('touchstart', ()=>{ c.style.transform += ' scale(.98)'; }, {passive:true});
   });
 
@@ -607,16 +577,9 @@ window.addEventListener('load', revealFinal);
    Surprise popup: rose rain canvas and confetti
    ====================================================== */
 (function(){
-  const canvas = document.getElementById('rose-canvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext && canvas.getContext('2d');
-  if(!ctx) return;
-
-  let DPR = Math.max(1, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
-  function resize(){ W = innerWidth; H = innerHeight; DPR = Math.max(1,devicePixelRatio||1); canvas.width = Math.floor(W*DPR); canvas.height = Math.floor(H*DPR); canvas.style.width = W+'px'; canvas.style.height = H+'px'; ctx.setTransform(DPR,0,0,DPR,0,0); }
-  resize();
-  window.addEventListener('resize', resize);
-
+  const canvas = document.getElementById('rose-canvas'), ctx = canvas.getContext && canvas.getContext('2d');
+  if(!canvas || !ctx) return;
+  let DPR = Math.max(1, devicePixelRatio || 1), W=innerWidth, H=innerHeight; canvas.width=W*DPR;canvas.height=H*DPR; canvas.style.width=W+'px'; canvas.style.height=H+'px'; ctx.scale(DPR,DPR);
   let roses = [];
   const MAX = 45;
   function Rose(){ this.reset(); }
@@ -625,6 +588,9 @@ window.addEventListener('load', revealFinal);
   Rose.prototype.draw = function(){ ctx.save(); ctx.globalAlpha = this.opacity; ctx.translate(this.x,this.y); ctx.rotate(this.rot); ctx.beginPath(); ctx.moveTo(0,-this.size*0.2); ctx.bezierCurveTo(this.size*0.6,-this.size*0.9,this.size*1.2,this.size*0.6,0,this.size); ctx.bezierCurveTo(-this.size*1.2,this.size*0.6,-this.size*0.6,-this.size*0.9,0,-this.size*0.2); ctx.closePath(); ctx.fillStyle='rgba(255,100,150,'+this.opacity+')'; ctx.fill(); ctx.restore(); };
 
   for(let i=0;i<MAX;i++) roses.push(new Rose());
+  function resize(){ W=innerWidth; H=innerHeight; DPR=Math.max(1,devicePixelRatio||1); canvas.width=W*DPR; canvas.height=H*DPR; canvas.style.width=W+'px'; canvas.style.height=H+'px'; ctx.scale(DPR,DPR); }
+  window.addEventListener('resize', resize);
+
   let running=true;
   function frame(){ if(!running) return; ctx.clearRect(0,0,W,H); for(let r of roses){ r.update(); r.draw(); } requestAnimationFrame(frame); }
   frame();
@@ -633,7 +599,6 @@ window.addEventListener('load', revealFinal);
   // confetti DOM bursts
   function burstConfetti(x,y){
     const layer = document.getElementById('confettiLayer');
-    if(!layer) return;
     for(let i=0;i<24;i++){
       const el = document.createElement('div'); el.innerHTML = ['💗','💖','💕'][Math.floor(Math.random()*3)]; el.style.position='absolute'; el.style.left = (x + (Math.random()*120-60))+'px'; el.style.top = (y + (Math.random()*60-30))+'px'; el.style.zIndex=9999; el.style.fontSize=(12+Math.random()*28)+'px'; el.style.opacity=1; el.style.pointerEvents='none'; el.style.transition='transform 1100ms cubic-bezier(.2,.9,.2,1), opacity 1000ms linear'; layer.appendChild(el);
       setTimeout(()=>{ el.style.transform = `translateY(${-(120+Math.random()*300)}px) translateX(${(Math.random()*200-100)}px) rotate(${(Math.random()*240-120)}deg) scale(1.2)`; el.style.opacity=0; },30);
@@ -645,8 +610,8 @@ window.addEventListener('load', revealFinal);
   const popup = document.getElementById('surprisePopup'), overlay = document.getElementById('surpriseOverlay'), closeBtn = document.getElementById('closePopup'), playBtn = document.getElementById('playBtn'), giftBtn = document.getElementById('giftBtn');
   const music = document.createElement('audio'); music.src='https://filesamples.com/samples/audio/mp3/sample3.mp3'; music.loop=true; music.preload='auto'; music.volume=0.45; document.body.appendChild(music);
 
-  function openSurprise(){ overlay.style.opacity='1'; overlay.style.pointerEvents='auto'; popup.classList.add('show'); popup.setAttribute('aria-hidden','false'); burstConfetti(W/2,H/2); }
-  function closeSurprise(){ overlay.style.opacity='0'; overlay.style.pointerEvents='none'; popup.classList.remove('show'); popup.setAttribute('aria-hidden','true'); }
+  function openSurprise(){ overlay.style.opacity='1'; overlay.style.pointerEvents='auto'; popup.classList.add('show'); burstConfetti(W/2,H/2); }
+  function closeSurprise(){ overlay.style.opacity='0'; overlay.style.pointerEvents='none'; popup.classList.remove('show'); }
 
   window.addEventListener('load', ()=>{ setTimeout(()=> openSurprise(),900); setTimeout(()=> burstConfetti(W/2, H/2+80),1400); setTimeout(()=> burstConfetti(W/2-120, H/2+40),1700); });
   closeBtn.addEventListener('click', closeSurprise); overlay.addEventListener('click', closeSurprise);
